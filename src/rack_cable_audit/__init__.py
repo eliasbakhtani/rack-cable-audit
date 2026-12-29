@@ -1,6 +1,23 @@
 """Offline rack cable cutsheet auditor."""
 
-from rack_cable_audit.auditor import AuditFinding, AuditResult, audit_rack
+from rack_cable_audit.auditor import (
+    AuditFinding,
+    AuditResult,
+    VerdictAssessment,
+    assess_verdict,
+    audit_rack,
+)
+from rack_cable_audit.bom import (
+    BomCandidate,
+    BomCatalog,
+    BomError,
+    BomResolution,
+    load_bom,
+    normalize_pn,
+    parse_bom_json,
+    pn_matches_candidate,
+    resolve_expected_pn,
+)
 from rack_cable_audit.console import (
     BAD_SERIALS,
     CaptureError,
@@ -22,6 +39,15 @@ from rack_cable_audit.cutsheet import (
     normalize_unit,
     parse_length_m,
 )
+from rack_cable_audit.solver import (
+    SwapPlan,
+    SwapStep,
+    UnitOffsetSuggestion,
+    apply_unit_alignment,
+    compute_swap_plan,
+    count_route_errors,
+    detect_unit_label_offsets,
+)
 
 __version__ = "0.1.0"
 
@@ -29,22 +55,40 @@ __all__ = [
     "AuditFinding",
     "AuditResult",
     "BAD_SERIALS",
+    "BomCandidate",
+    "BomCatalog",
+    "BomError",
+    "BomResolution",
     "CableLink",
     "CaptureError",
     "Cutsheet",
     "CutsheetError",
     "NeighborEntry",
     "PortRecord",
+    "SwapPlan",
+    "SwapStep",
     "UnitCapture",
+    "UnitOffsetSuggestion",
+    "VerdictAssessment",
     "__version__",
+    "apply_unit_alignment",
+    "assess_verdict",
     "audit_rack",
+    "compute_swap_plan",
+    "count_route_errors",
+    "detect_unit_label_offsets",
     "is_bad_serial",
+    "load_bom",
     "load_captures_dir",
     "load_cutsheet",
     "normalize_endpoint",
+    "normalize_pn",
     "normalize_port",
     "normalize_unit",
+    "parse_bom_json",
     "parse_capture_file",
     "parse_capture_text",
     "parse_length_m",
+    "pn_matches_candidate",
+    "resolve_expected_pn",
 ]

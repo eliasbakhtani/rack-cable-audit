@@ -1,0 +1,30 @@
+{
+  "entries": [
+    {
+      "length_m": 2.0,
+      "media": "DAC",
+      "speed_gbps": 400,
+      "primary_pn": "CAB-400G-DAC-2M",
+      "aliases": [
+        "CB-400G-2M-ALT"
+      ],
+      "aliases_complete": true
+    },
+    {
+      "length_m": 10.0,
+      "media": "OPTICAL",
+      "speed_gbps": 800,
+      "primary_pn": "OPT-800G-DR8-10M",
+      "aliases": [],
+      "aliases_complete": true
+    },
+    {
+      "length_m": 10.0,
+      "media": "OPTICAL",
+      "speed_gbps": 800,
+      "primary_pn": "OPT-800G-2FR4-10M",
+      "aliases": [],
+      "aliases_complete": true
+    }
+  ]
+}

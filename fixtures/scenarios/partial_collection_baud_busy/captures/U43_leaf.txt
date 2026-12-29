@@ -1,0 +1,4 @@
+# unit: U43
+# role: leaf-c
+Connecting to console server ttyS12 ...
+Error: console port already in use (session held by operator-2 on ttyS12).

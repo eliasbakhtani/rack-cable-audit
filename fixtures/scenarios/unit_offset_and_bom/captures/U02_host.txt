@@ -1,0 +1,23 @@
+# unit: U02
+# role: compute-2
+# section: transceivers
+
+Port 1:
+  Vendor: FiberCore
+  Part Number: OPT-800G-DR8-10M
+  Serial Number: SYN26050013
+  Length: 10.0m
+  Medium Type: Single-Mode Optical DR8
+
+Port 2:
+  Vendor: FiberCore
+  Part Number: OPT-800G-DR8-10M
+  Serial Number: SYN26050014
+  Length: 10.0m
+  Medium Type: Single-Mode Optical DR8
+
+# section: lldp
+LocalPort  RemoteDevice  RemotePort
+---------  ------------  ----------
+P01        U41           P03
+P02        U41           P04

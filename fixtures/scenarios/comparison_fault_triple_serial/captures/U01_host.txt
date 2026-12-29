@@ -1,0 +1,10 @@
+# unit: U01
+# role: compute-1
+# section: transceivers
+
+Port 1:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26090001
+  Length: 2.0m
+  Medium Type: Passive Copper DAC

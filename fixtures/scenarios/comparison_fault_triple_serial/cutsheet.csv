@@ -1,0 +1,3 @@
+cable_id,end_a,end_b,expected_pn,expected_length_m,media,speed_gbps
+C001,U41:P01,U01:P01,CAB-400G-DAC-2M,2.0m,DAC,400
+C002,U41:P02,U02:P01,CAB-400G-DAC-2M,2.0m,DAC,400

@@ -41,6 +41,36 @@ _ONIE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("/var/log/onie.log", re.compile(r"/var/log/onie\.log", re.I)),
 )
 
+_BUSY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("port already in use", re.compile(r"port\s+(?:is\s+)?already\s+in\s+use", re.I)),
+    ("line is busy", re.compile(r"line\s+(?:is\s+)?busy", re.I)),
+    ("console busy", re.compile(r"console\s+(?:is\s+)?busy", re.I)),
+    ("session held by", re.compile(r"session\s+held\s+by", re.I)),
+    ("resource busy", re.compile(r"(?:device\s+or\s+)?resource\s+busy", re.I)),
+)
+
+_UNREACHABLE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("no route to host", re.compile(r"no\s+route\s+to\s+host", re.I)),
+    ("connection timed out", re.compile(r"connection\s+timed\s+out", re.I)),
+    ("connection refused", re.compile(r"connection\s+refused", re.I)),
+    ("network is unreachable", re.compile(r"network\s+is\s+unreachable", re.I)),
+)
+
+_BAUD_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("baud mismatch", re.compile(r"\bbaud(?:\s+rate)?\s+mismatch\b", re.I)),
+    ("wrong baud rate", re.compile(r"\bwrong\s+baud(?:\s+rate)?\b", re.I)),
+    (
+        "9600/115200 baud mismatch",
+        re.compile(r"\b(?:9600\b[^\n]*\b115200|115200\b[^\n]*\b9600)\b", re.I),
+    ),
+)
+
+_TRUNCATION_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\[TRUNCATED\]", re.I),
+    re.compile(r"\bCOMMAND\s+TIMED\s+OUT\b", re.I),
+    re.compile(r"connection\s+closed\s+by\s+foreign\s+host", re.I),
+)
+
 _UNIT_HEADER_RE = re.compile(r"^#?\s*unit\s*:\s*(\S+)", re.I)
 _SECTION_HEADER_RE = re.compile(r"^#\s*section\s*:\s*(\S+)", re.I)
 _PORT_BLOCK_RE = re.compile(r"^Port\s+([A-Za-z0-9/._-]+)\s*:\s*$", re.I)
@@ -98,13 +128,87 @@ class UnitCapture:
     onie_reason: str | None
     ports: dict[str, PortRecord]
     neighbors: dict[str, NeighborEntry]
+    collection_issue: str | None = None
+    collection_detail: str | None = None
+    incomplete_ports: tuple[str, ...] = ()
 
 
-def _detect_onie(text: str) -> str | None:
-    for label, pattern in _ONIE_PATTERNS:
+def _match_first_pattern(
+    text: str, patterns: tuple[tuple[str, re.Pattern[str]], ...]
+) -> str | None:
+    for label, pattern in patterns:
         if pattern.search(text):
             return label
     return None
+
+
+def _detect_onie(text: str) -> str | None:
+    return _match_first_pattern(text, _ONIE_PATTERNS)
+
+
+def _detect_busy(text: str) -> str | None:
+    return _match_first_pattern(text, _BUSY_PATTERNS)
+
+
+def _detect_unreachable(text: str) -> str | None:
+    return _match_first_pattern(text, _UNREACHABLE_PATTERNS)
+
+
+def _is_framing_garbage_char(ch: str) -> bool:
+    code = ord(ch)
+    if ch == "\ufffd":
+        return True
+    if code < 32 and ch not in ("\t", "\n", "\r"):
+        return True
+    return code == 127 or 0x80 <= code <= 0x9F
+
+
+def _has_valid_port_header(lines: list[str]) -> bool:
+    for line in lines:
+        stripped = line.strip()
+        for regex in (_PORT_BLOCK_RE, _PORT_KV_RE, _IFACE_BLOCK_RE):
+            match = regex.match(stripped)
+            if match:
+                try:
+                    normalize_port(match.group(1))
+                    return True
+                except CutsheetError:
+                    continue
+    return False
+
+
+def _detect_baud_mismatch(text: str) -> str | None:
+    banner = _match_first_pattern(text, _BAUD_PATTERNS)
+    if banner is not None:
+        return banner
+
+    body_lines: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.rstrip("\r\n")
+        if not line or not line.strip(" \t"):
+            continue
+        leading = line.lstrip(" \t")
+        if leading.startswith("#") or _UNIT_HEADER_RE.match(leading):
+            continue
+        body_lines.append(line)
+
+    if len(body_lines) < 3 or _has_valid_port_header(body_lines):
+        return None
+
+    total_chars = sum(len(line) for line in body_lines)
+    if total_chars == 0:
+        return None
+    garbage_chars = sum(
+        1 for line in body_lines for ch in line if _is_framing_garbage_char(ch)
+    )
+    if garbage_chars * 4 >= total_chars:
+        pct = (garbage_chars * 100) // total_chars
+        return f"framing garbage ({garbage_chars}/{total_chars} chars, {pct}% unreadable)"
+    return None
+
+
+def _is_truncation_marker(stripped: str) -> bool:
+    return any(pattern.search(stripped) for pattern in _TRUNCATION_PATTERNS)
 
 
 def _extract_unit_from_filename(path: Path) -> str:
@@ -144,11 +248,16 @@ def _match_port_header(stripped: str) -> str | None:
 
 def _flush_port(
     ports: dict[str, PortRecord],
+    incomplete_ports: set[str],
     port_name: str | None,
     fields: dict[str, str],
 ) -> None:
     if port_name is None:
         return
+    if not fields:
+        incomplete_ports.add(port_name)
+        return
+
     present = True
     for state_key in ("present", "state", "status"):
         if state_key in fields and fields[state_key].strip().upper() in _ABSENT_STATES:
@@ -187,10 +296,52 @@ def parse_capture_text(text: str, source_path: Path | None = None) -> UnitCaptur
             onie_reason=onie_reason,
             ports={},
             neighbors={},
+            collection_issue="SWITCH_IN_ONIE_MODE",
+            collection_detail=onie_reason,
+        )
+
+    busy_reason = _detect_busy(text)
+    if busy_reason is not None:
+        return UnitCapture(
+            unit=unit,
+            source_path=source_path,
+            onie_mode=False,
+            onie_reason=None,
+            ports={},
+            neighbors={},
+            collection_issue="CONSOLE_PORT_BUSY",
+            collection_detail=busy_reason,
+        )
+
+    unreachable_reason = _detect_unreachable(text)
+    if unreachable_reason is not None:
+        return UnitCapture(
+            unit=unit,
+            source_path=source_path,
+            onie_mode=False,
+            onie_reason=None,
+            ports={},
+            neighbors={},
+            collection_issue="CONSOLE_UNREACHABLE",
+            collection_detail=unreachable_reason,
+        )
+
+    baud_reason = _detect_baud_mismatch(text)
+    if baud_reason is not None:
+        return UnitCapture(
+            unit=unit,
+            source_path=source_path,
+            onie_mode=False,
+            onie_reason=None,
+            ports={},
+            neighbors={},
+            collection_issue="CONSOLE_BAUD_MISMATCH",
+            collection_detail=baud_reason,
         )
 
     ports: dict[str, PortRecord] = {}
     neighbors: dict[str, NeighborEntry] = {}
+    incomplete_ports: set[str] = set()
 
     section = "transceivers"
     current_port: str | None = None
@@ -201,9 +352,15 @@ def parse_capture_text(text: str, source_path: Path | None = None) -> UnitCaptur
         if not stripped:
             continue
 
+        if _is_truncation_marker(stripped):
+            _flush_port(ports, incomplete_ports, current_port, current_fields)
+            current_port = None
+            current_fields = {}
+            continue
+
         sec_match = _SECTION_HEADER_RE.match(stripped)
         if sec_match:
-            _flush_port(ports, current_port, current_fields)
+            _flush_port(ports, incomplete_ports, current_port, current_fields)
             current_port = None
             current_fields = {}
             sec_name = sec_match.group(1).lower()
@@ -214,7 +371,7 @@ def parse_capture_text(text: str, source_path: Path | None = None) -> UnitCaptur
             continue
 
         if _LLDP_HEADER_RE.match(stripped):
-            _flush_port(ports, current_port, current_fields)
+            _flush_port(ports, incomplete_ports, current_port, current_fields)
             current_port = None
             current_fields = {}
             section = "lldp"
@@ -244,7 +401,7 @@ def parse_capture_text(text: str, source_path: Path | None = None) -> UnitCaptur
 
         port_header = _match_port_header(stripped)
         if port_header is not None:
-            _flush_port(ports, current_port, current_fields)
+            _flush_port(ports, incomplete_ports, current_port, current_fields)
             current_port = port_header
             current_fields = {}
             continue
@@ -266,7 +423,7 @@ def parse_capture_text(text: str, source_path: Path | None = None) -> UnitCaptur
             elif key in ("present", "state", "status"):
                 current_fields[key] = val
 
-    _flush_port(ports, current_port, current_fields)
+    _flush_port(ports, incomplete_ports, current_port, current_fields)
 
     return UnitCapture(
         unit=unit,
@@ -275,6 +432,9 @@ def parse_capture_text(text: str, source_path: Path | None = None) -> UnitCaptur
         onie_reason=None,
         ports=ports,
         neighbors=neighbors,
+        collection_issue=None,
+        collection_detail=None,
+        incomplete_ports=tuple(sorted(incomplete_ports)),
     )
 
 

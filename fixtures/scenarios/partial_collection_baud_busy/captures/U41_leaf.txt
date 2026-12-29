@@ -1,0 +1,55 @@
+# unit: U41
+# role: leaf-a
+# section: transceivers
+
+Port 1:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26040002
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 2:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26040003
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 3:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26040004
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 4:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26040005
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 5:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26040006
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 6:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26040001
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 7:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26040007
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 8:
+[TRUNCATED]

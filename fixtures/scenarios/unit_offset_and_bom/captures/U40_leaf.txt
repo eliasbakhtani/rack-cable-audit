@@ -1,0 +1,39 @@
+# unit: U40
+# role: leaf-a-mislabeled-1u-low
+# section: transceivers
+
+Port 1:
+  Vendor: CopperBridge
+  Part Number: CB-400G-2M-ALT
+  Serial Number: SYN26050001
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 2:
+  Vendor: CopperBridge
+  Part Number: CB-400G-2M-ALT
+  Serial Number: SYN26050002
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 3:
+  Vendor: FiberCore
+  Part Number: OPT-800G-DR8-10M
+  Serial Number: SYN26050003
+  Length: 10.0m
+  Medium Type: Single-Mode Optical DR8
+
+Port 4:
+  Vendor: FiberCore
+  Part Number: OPT-800G-DR8-10M
+  Serial Number: SYN26050004
+  Length: 10.0m
+  Medium Type: Single-Mode Optical DR8
+
+# section: lldp
+LocalPort  RemoteDevice  RemotePort
+---------  ------------  ----------
+P01        U01           P01
+P02        U01           P02
+P03        U02           P01
+P04        U02           P02
