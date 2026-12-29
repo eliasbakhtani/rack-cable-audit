@@ -1,0 +1,23 @@
+# unit: U03
+# role: gpu-host-3
+# section: transceivers
+
+Port 1:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26010005
+  Length: 3.0m
+  Medium Type: Passive Copper DAC
+
+Port 2:
+  Vendor: FiberCore
+  Part Number: OPT-800G-DR8-10M
+  Serial Number: SYN26010006
+  Length: 10.0m
+  Medium Type: Single-Mode Optical DR8
+
+# section: lldp
+LocalPort  RemoteDevice  RemotePort
+---------  ------------  ----------
+P01        U41           P05
+P02        U41           P06

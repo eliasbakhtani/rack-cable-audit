@@ -1,0 +1,9 @@
+# unit: U42
+# role: leaf-b
+ONIE: OS Install Mode ...
+Version   : 2025.08-rc1
+Build Date: 2025-08-14T11:20:00Z
+Info: Attempting tftp://10.0.0.10/onie-installer-x86_64 ...
+ONIE started in NOS install mode.
+Notice: Installer Mode Enabled. See /var/log/onie.log for discovery details.
+ONIE:/ #

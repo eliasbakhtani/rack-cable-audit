@@ -1,0 +1,73 @@
+# unit: U41
+# role: leaf-a
+# section: transceivers
+
+Port 1:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26010001
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 2:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26010002
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 3:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26010003
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 4:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26010004
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+Port 5:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26010005
+  Length: 3.0m
+  Medium Type: Passive Copper DAC
+
+Port 6:
+  Vendor: FiberCore
+  Part Number: OPT-800G-DR8-10M
+  Serial Number: NOTPRESENT
+  Length: 10.0m
+  Medium Type: Single-Mode Optical DR8
+
+Port 7:
+  State: Not Present
+
+Port 8:
+  Vendor: FiberCore
+  Part Number: OPT-800G-DR8-10M
+  Serial Number: SYN26010008
+  Length: 10.0m
+  Medium Type: Single-Mode Optical DR8
+
+Port 32:
+  Vendor: CopperBridge
+  Part Number: CAB-400G-DAC-2M
+  Serial Number: SYN26010012
+  Length: 2.0m
+  Medium Type: Passive Copper DAC
+
+# section: lldp
+LocalPort  RemoteDevice  RemotePort
+---------  ------------  ----------
+P01        U01           P01
+P02        U01           P02
+P03        U02           P02
+P04        U02           P01
+P05        U03           P01
+P06        U03           P02
+P08        U04           P02

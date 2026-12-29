@@ -1,0 +1,18 @@
+# unit: U04
+# role: gpu-host-4
+# section: transceivers
+
+Port 1:
+  State: Not Present
+
+Port 2:
+  Vendor: FiberCore
+  Part Number: OPT-800G-DR8-10M
+  Serial Number: SYN26010011
+  Length: 10.0m
+  Medium Type: Single-Mode Optical DR8
+
+# section: lldp
+LocalPort  RemoteDevice  RemotePort
+---------  ------------  ----------
+P02        U41           P08

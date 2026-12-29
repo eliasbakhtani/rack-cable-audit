@@ -1,0 +1,72 @@
+# Equivalent synthetic rack cutsheet in restricted flat YAML format.
+links:
+  - cable_id: C001
+    end_a: U41:P01
+    end_b: U01:P01
+    expected_pn: CAB-400G-DAC-2M
+    expected_length_m: 2.0m
+    media: DAC
+    speed_gbps: 400
+  - cable_id: C002
+    end_a: U41:P02
+    end_b: U01:P02
+    expected_pn: CAB-400G-DAC-2M
+    expected_length_m: 2.0m
+    media: DAC
+    speed_gbps: 400
+  - cable_id: C003
+    end_a: U41:P03
+    end_b: U02:P01
+    expected_pn: CAB-400G-DAC-2M
+    expected_length_m: 2.0m
+    media: DAC
+    speed_gbps: 400
+  - cable_id: C004
+    end_a: U41:P04
+    end_b: U02:P02
+    expected_pn: CAB-400G-DAC-2M
+    expected_length_m: 2.0m
+    media: DAC
+    speed_gbps: 400
+  - cable_id: C005
+    end_a: U41:P05
+    end_b: U03:P01
+    expected_pn: CAB-400G-DAC-2M
+    expected_length_m: 2.0m
+    media: DAC
+    speed_gbps: 400
+  - cable_id: C006
+    end_a: U41:P06
+    end_b: U03:P02
+    expected_pn: OPT-800G-DR8-10M
+    expected_length_m: 10.0m
+    media: OPTICAL
+    speed_gbps: 800
+  - cable_id: C007
+    end_a: U41:P07
+    end_b: U04:P01
+    expected_pn: OPT-800G-DR8-10M
+    expected_length_m: 10.0m
+    media: OPTICAL
+    speed_gbps: 800
+  - cable_id: C008
+    end_a: U41:P08
+    end_b: U04:P02
+    expected_pn: OPT-800G-DR8-10M
+    expected_length_m: 10.0m
+    media: OPTICAL
+    speed_gbps: 800
+  - cable_id: C009
+    end_a: U42:P01
+    end_b: U01:P03
+    expected_pn: CAB-400G-DAC-2M
+    expected_length_m: 2.0m
+    media: DAC
+    speed_gbps: 400
+  - cable_id: C010
+    end_a: U42:P02
+    end_b: U02:P03
+    expected_pn: CAB-400G-DAC-2M
+    expected_length_m: 2.0m
+    media: DAC
+    speed_gbps: 400
